@@ -1,0 +1,46 @@
+# Add your code below
+version: "3.9"
+name: hyper-task-manager
+services:
+  mongodb:
+    container_name: task-manager-db
+    image: mongo:6.0.8
+    ports:
+      - 27017:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    env_file:
+      - .env
+    networks:
+      - task-manager-network
+    volumes:
+      - task-manager-data:/data/db
+
+
+  task-manager-app:
+    container_name: task-manager-app
+    build:
+      context: .
+      dockerfile:
+        Dockerfile
+    ports:
+      - 8000:8000
+    networks:
+      - task-manager-network
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_HOST_NAME: mongodb
+      MONGO_PORT_NUMBER: 27017
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+
+
+networks:
+  task-manager-network:
+
+volumes:
+  task-manager-data:
